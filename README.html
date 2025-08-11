@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bexiga da New Life</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            max-width: 1200px;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header {
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        h1 {
+            color: #1a2a6c;
+            font-size: 3.2rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subtitle {
+            color: #444;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        .jackpot {
+            background: linear-gradient(45deg, #ffd700, #ff9800);
+            color: #8b0000;
+            padding: 10px 25px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            display: inline-block;
+            margin-top: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .game-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            margin: 30px 0;
+        }
+        
+        .balloons-container {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 15px;
+            width: 700px;
+            padding: 20px;
+            background: #e3f2fd;
+            border-radius: 20px;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .balloon {
+            width: 70px;
+            height: 90px;
+            border-radius: 50%;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            animation: float 4s infinite ease-in-out;
+            z-index: 10;
+        }
+        
+        .balloon::after {
+            content: "";
+            position: absolute;
+            bottom: -15px;
+            width: 2px;
+            height: 30px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        .balloon:hover {
+            transform: translateY(-10px);
+        }
+        
+        .balloon.popped {
+            transform: scale(1.3);
+            animation: pop 0.5s forwards;
+            pointer-events: none;
+        }
+        
+        .balloon-10 { background: radial-gradient(circle at 30% 30%, #ff5252, #d32f2f); animation-delay: 0s; }
+        .balloon-20 { background: radial-gradient(circle at 30% 30%, #4CAF50, #2E7D32); animation-delay: 0.2s; }
+        .balloon-30 { background: radial-gradient(circle at 30% 30%, #2196F3, #0d47a1); animation-delay: 0.4s; }
+        .balloon-40 { background: radial-gradient(circle at 30% 30%, #FFC107, #FF9800); animation-delay: 0.6s; }
+        .balloon-50 { background: radial-gradient(circle at 30% 30%, #9C27B0, #6A1B9A); animation-delay: 0.8s; }
+        .balloon-100 { background: radial-gradient(circle at 30% 30%, #FFD700, #FF9800); animation-delay: 1s; }
+        
+        .controls {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+            width: 400px;
+        }
+        
+        .prize-display {
+            background: linear-gradient(135deg, #f0f8ff, #e6f7ff);
+            border-radius: 20px;
+            padding: 25px;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 3px solid #1a2a6c;
+            width: 100%;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .prize-display::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 70%);
+            z-index: 1;
+        }
+        
+        .prize-title {
+            color: #333;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+            z-index: 2;
+        }
+        
+        .prize-value {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #e44d26;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.2);
+            transition: all 0.5s;
+            z-index: 2;
+        }
+        
+        .reset-btn {
+            background: linear-gradient(to right, #1a2a6c, #4a00e0);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(26, 42, 108, 0.6);
+            transition: all 0.3s;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .reset-btn::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: -100%;
+            width: 60%;
+            height: 200%;
+            background: linear-gradient(
+                to right,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.4) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: rotate(25deg);
+        }
+        
+        .reset-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(26, 42, 108, 0.8);
+        }
+        
+        .reset-btn:hover::before {
+            animation: shine 1.5s ease;
+        }
+        
+        .reset-btn:active {
+            transform: translateY(2px);
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            font-size: 1.2rem;
+            color: #333;
+            font-weight: 500;
+            width: 100%;
+        }
+        
+        .stat-box {
+            background: #f8f9fa;
+            padding: 15px 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            min-width: 150px;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #1a2a6c;
+            margin-top: 5px;
+        }
+        
+        .prizes-distribution {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .prize-item {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .special-prize {
+            background: linear-gradient(135deg, #ffd700, #ff9800);
+            color: #8b0000;
+            font-weight: 800;
+            transform: scale(1.1);
+            z-index: 5;
+        }
+        
+        .instructions {
+            background: #e3f2fd;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            text-align: left;
+            border-left: 6px solid #2196f3;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .instructions::before {
+            content: "🎈";
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 3rem;
+            opacity: 0.1;
+        }
+        
+        .instructions h2 {
+            color: #1a2a6c;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            border-bottom: 2px dashed #2196f3;
+            padding-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 25px;
+        }
+        
+        .instructions li {
+            margin-bottom: 12px;
+            line-height: 1.6;
+            font-size: 1.1rem;
+            position: relative;
+        }
+        
+        .instructions li::before {
+            content: "•";
+            color: #2196f3;
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-left: -1em;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            color: #666;
+            font-size: 0.9rem;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        @keyframes shine {
+            to {
+                left: 150%;
+            }
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        @keyframes pop {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.7; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+        
+        @keyframes confettiFall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+        
+        .pulse {
+            animation: pulse 0.7s ease-in-out;
+        }
+        
+        .jackpot-animation {
+            animation: pulse 0.5s infinite alternate;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        @media (max-width: 900px) {
+            .balloons-container {
+                width: 100%;
+                grid-template-columns: repeat(5, 1fr);
+            }
+            
+            .balloon {
+                width: 60px;
+                height: 80px;
+            }
+            
+            .game-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .controls {
+                width: 100%;
+                max-width: 500px;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+        }
+        
+        @media (max-width: 500px) {
+            .balloons-container {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 10px;
+            }
+            
+            .balloon {
+                width: 55px;
+                height: 75px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .prize-value {
+                font-size: 2.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-birthday-cake"></i> Bexiga da New Life</h1>
+            <p class="subtitle">Estoure as bexigas para revelar seus prêmios!</p>
+            <div class="jackpot">1 bexiga especial com R$100,00</div>
+        </div>
+        
+        <div class="game-container">
+            <div class="balloons-container" id="balloonsContainer">
+                <!-- As bexigas serão geradas por JavaScript -->
+            </div>
+            
+            <div class="controls">
+                <div class="prize-display">
+                    <div class="prize-title">PRÊMIO DA BEXIGA</div>
+                    <div class="prize-value" id="prizeValue">R$00</div>
+                </div>
+                
+                <button class="reset-btn" id="resetBtn">
+                    <i class="fas fa-redo"></i> NOVAS BEXIGAS
+                </button>
+                
+                <div class="stats">
+                    <div class="stat-box">
+                        <div>Bexigas Estouradas</div>
+                        <div class="stat-value" id="poppedCount">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div>Total Ganho</div>
+                        <div class="stat-value" id="totalPrize">R$0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="prizes-distribution">
+            <div class="prize-item">9x R$10</div>
+            <div class="prize-item">10x R$20</div>
+            <div class="prize-item">10x R$30</div>
+            <div class="prize-item">10x R$40</div>
+            <div class="prize-item">10x R$50</div>
+            <div class="prize-item special-prize">1x R$100</div>
+        </div>
+        
+        <div class="instructions">
+            <h2><i class="fas fa-info-circle"></i> Como Funciona o Jogo</h2>
+            <ul>
+                <li>Cada consultor que vender um contrato pode estourar uma bexiga</li>
+                <li>O jogo contém <strong>40 bexigas</strong> com prêmios variados</li>
+                <li>Clique em qualquer bexiga para estourá-la e revelar seu prêmio</li>
+                <li>Os valores vão de R$10 até o prêmio máximo de R$100</li>
+                <li>Há apenas <strong>uma bexiga especial</strong> com R$100</li>
+                <li>Quando todas as bexigas forem estouradas, clique em "NOVAS BEXIGAS" para recomeçar</li>
+                <li>Os valores são pagos imediatamente após o sorteio</li>
+            </ul>
+        </div>
+        
+        <div class="footer">
+            Bexiga da New Life &copy; 2023 - Sistema de bônus para equipe de vendas
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const balloonsContainer = document.getElementById('balloonsContainer');
+            const prizeValue = document.getElementById('prizeValue');
+            const resetBtn = document.getElementById('resetBtn');
+            const poppedCountDisplay = document.getElementById('poppedCount');
+            const totalPrizeDisplay = document.getElementById('totalPrize');
+            
+            // Definir a distribuição de prêmios
+            const prizes = [];
+            let poppedCount = 0;
+            let totalPrize = 0;
+            
+            // Adicionar prêmios conforme especificação
+            for (let i = 0; i < 9; i++) prizes.push(10);   // 9 bexigas de R$10
+            for (let i = 0; i < 10; i++) prizes.push(20);  // 10 bexigas de R$20
+            for (let i = 0; i < 10; i++) prizes.push(30);  // 10 bexigas de R$30
+            for (let i = 0; i < 10; i++) prizes.push(40);  // 10 bexigas de R$40
+            for (let i = 0; i < 10; i++) prizes.push(50);  // 10 bexigas de R$50
+            prizes.push(100); // 1 bexiga de R$100
+            
+            // Embaralhar os prêmios
+            function shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            }
+            
+            // Criar as bexigas
+            function createBalloons() {
+                balloonsContainer.innerHTML = '';
+                const shuffledPrizes = shuffleArray([...prizes]);
+                
+                shuffledPrizes.forEach((prize, index) => {
+                    const balloon = document.createElement('div');
+                    balloon.className = `balloon balloon-${prize}`;
+                    balloon.dataset.value = prize;
+                    balloon.dataset.index = index;
+                    
+                    balloon.addEventListener('click', function() {
+                        if (balloon.classList.contains('popped')) return;
+                        
+                        // Estourar a bexiga
+                        balloon.classList.add('popped');
+                        
+                        // Revelar o prêmio
+                        const prizeAmount = parseInt(balloon.dataset.value);
+                        prizeValue.textContent = `R$${prizeAmount}`;
+                        prizeValue.style.color = prizeAmount === 100 ? '#c00' : '#e44d26';
+                        prizeValue.classList.add('pulse');
+                        
+                        // Atualizar contadores
+                        poppedCount++;
+                        totalPrize += prizeAmount;
+                        poppedCountDisplay.textContent = poppedCount;
+                        totalPrizeDisplay.textContent = `R$${totalPrize}`;
+                        
+                        // Animação especial para o prêmio máximo
+                        if (prizeAmount === 100) {
+                            createConfetti();
+                            prizeValue.classList.add('jackpot-animation');
+                            setTimeout(() => {
+                                prizeValue.classList.remove('jackpot-animation');
+                            }, 3000);
+                        }
+                        
+                        setTimeout(() => {
+                            prizeValue.classList.remove('pulse');
+                        }, 1000);
+                    });
+                    
+                    balloonsContainer.appendChild(balloon);
+                });
+            }
+            
+            // Botão para recomeçar
+            resetBtn.addEventListener('click', function() {
+                poppedCount = 0;
+                totalPrize = 0;
+                poppedCountDisplay.textContent = '0';
+                totalPrizeDisplay.textContent = 'R$0';
+                prizeValue.textContent = 'R$00';
+                prizeValue.style.color = '#e44d26';
+                createBalloons();
+            });
+            
+            // Efeito de confete
+            function createConfetti() {
+                const confettiCount = 100;
+                const container = document.querySelector('.container');
+                
+                for (let i = 0; i < confettiCount; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.style.position = 'absolute';
+                    confetti.style.width = '15px';
+                    confetti.style.height = '15px';
+                    confetti.style.backgroundColor = getRandomColor();
+                    confetti.style.borderRadius = '50%';
+                    confetti.style.top = '0';
+                    confetti.style.left = `${Math.random() * 100}%`;
+                    confetti.style.opacity = '0.9';
+                    confetti.style.zIndex = '9999';
+                    
+                    container.appendChild(confetti);
+                    
+                    // Animação
+                    const animation = confetti.animate([
+                        { 
+                            transform: `translate(0, 0) rotate(0deg)`,
+                            opacity: 1
+                        },
+                        { 
+                            transform: `translate(${(Math.random() - 0.5) * 200}px, ${window.innerHeight}px) rotate(${Math.random() * 360}deg)`,
+                            opacity: 0
+                        }
+                    ], {
+                        duration: 2000 + Math.random() * 2000,
+                        easing: 'cubic-bezier(0.1, 0.8, 0.2, 1)',
+                    });
+                    
+                    // Remove o confete após a animação
+                    animation.onfinish = () => {
+                        confetti.remove();
+                    };
+                }
+            }
+            
+            function getRandomColor() {
+                const colors = [
+                    '#FF5252', '#FF9800', '#FFEB3B', '#4CAF50', 
+                    '#2196F3', '#3F51B5', '#9C27B0', '#E91E63',
+                    '#FFD700', '#00BCD4', '#8BC34A'
+                ];
+                return colors[Math.floor(Math.random() * colors.length)];
+            }
+            
+            // Inicializar o jogo
+            createBalloons();
+        });
+    </script>
+</body>
+</html>
